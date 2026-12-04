@@ -1,0 +1,135 @@
+#!/bin/bash
+# ASMAN Cyberdeck — control center for Kali NetHunter on Galaxy S10+
+# Запуск:  asman     (внутри NetHunter Terminal / Kali)
+export TERM=${TERM:-xterm-256color}
+G='\033[1;32m'; C='\033[1;36m'; Y='\033[1;33m'; R='\033[1;31m'; D='\033[0;90m'; W='\033[1;37m'; N='\033[0m'
+IFACE_WIFI=wlan0
+
+banner() {
+  clear
+  if command -v figlet >/dev/null && command -v lolcat >/dev/null; then
+    figlet -f slant ASMAN 2>/dev/null | lolcat -f 2>/dev/null
+  else
+    echo -e "${G}=== ASMAN CYBERDECK ===${N}"
+  fi
+  local ip bat ssid
+  ip=$(ip -4 -o addr show 2>/dev/null | awk '$2!="lo"{print $4; exit}')
+  ssid=$(cat /proc/net/wireless 2>/dev/null >/dev/null; iw dev 2>/dev/null | awk '/ssid/{print $2; exit}')
+  bat=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)
+  echo -e "${D}──────────────────────────────────────────────${N}"
+  echo -e "  ${C}host${N} asman    ${C}ip${N} ${ip:-—}    ${C}wifi${N} ${ssid:-—}    ${C}bat${N} ${bat:-?}%"
+  echo -e "${D}──────────────────────────────────────────────${N}"
+}
+
+menu() {
+  banner
+  echo -e "  ${G}[1]${N} Wi-Fi         ${D}scan · wifite · deauth${N}"
+  echo -e "  ${G}[2]${N} Network       ${D}nmap · netdiscover · masscan${N}"
+  echo -e "  ${G}[3]${N} Bluetooth     ${D}scan devices${N}"
+  echo -e "  ${G}[4]${N} MITM          ${D}bettercap · responder${N}"
+  echo -e "  ${G}[5]${N} Web           ${D}nikto · sqlmap · gobuster · ffuf${N}"
+  echo -e "  ${G}[6]${N} Passwords     ${D}hydra · john · hashcat${N}"
+  echo -e "  ${G}[7]${N} Capture       ${D}tcpdump · tshark${N}"
+  echo -e "  ${G}[8]${N} Status        ${D}диск · IP · интерфейсы · утилиты${N}"
+  echo -e "  ${G}[9]${N} KeX desktop   ${D}графический рабочий стол${N}"
+  echo -e "  ${G}[s]${N} Shell         ${D}обычная консоль Kali${N}"
+  echo -e "  ${G}[q]${N} Quit"
+  echo
+  echo -ne "  ${Y}asman>${N} "
+}
+
+pause(){ echo; echo -ne "${D}[Enter] назад${N}"; read -r _; }
+ask(){ local p="$1"; echo -ne "  ${C}$p${N} "; read -r REPLY; }
+net(){ ip -4 -o addr show "$IFACE_WIFI" 2>/dev/null | awk '{print $4; exit}'; }
+
+m_wifi(){
+  banner; echo -e "  ${W}WI-FI${N}\n"
+  echo "  [1] Показать сети вокруг (iw scan)"
+  echo "  [2] wifite (авто-аудит своих сетей)"
+  echo "  [3] Мониторные интерфейсы (iw dev)"
+  echo "  [b] назад"; ask "wifi>"
+  case "$REPLY" in
+    1) iw dev "$IFACE_WIFI" scan 2>/dev/null | grep -E 'SSID|signal|freq' | head -60; pause;;
+    2) echo -e "${Y}Только свои сети или с письменным разрешения владельца.${N}"; wifite; pause;;
+    3) iw dev; pause;;
+  esac
+}
+m_net(){
+  banner; echo -e "  ${W}NETWORK${N}\n"
+  local n; n=$(net); echo -e "  твоя сеть: ${C}${n:-?}${N}\n"
+  echo "  [1] nmap -sn (живые хосты в своей сети)"
+  echo "  [2] netdiscover (ARP)"
+  echo "  [3] nmap по адресу (ты вводишь цель)"
+  echo "  [b] назад"; ask "net>"
+  case "$REPLY" in
+    1) [ -n "$n" ] && nmap -sn "$n" || echo "нет адреса"; pause;;
+    2) netdiscover -r "${n:-192.168.0.0/24}"; pause;;
+    3) ask "цель (IP/домен):"; nmap -sV -T4 "$REPLY"; pause;;
+  esac
+}
+m_bt(){ banner; echo -e "  ${W}BLUETOOTH${N}\n"; echo "сканирую 10с…"; timeout 10 hcitool scan 2>/dev/null || echo "bluetooth недоступен в chroot — используйте Android"; pause; }
+m_mitm(){
+  banner; echo -e "  ${W}MITM${N}\n"
+  echo "  [1] bettercap (интерактивно)"
+  echo "  [2] responder (LLMNR/NBT-NS, своя сеть)"
+  echo "  [b] назад"; ask "mitm>"
+  case "$REPLY" in
+    1) bettercap -iface "$IFACE_WIFI"; pause;;
+    2) responder -I "$IFACE_WIFI"; pause;;
+  esac
+}
+m_web(){
+  banner; echo -e "  ${W}WEB${N}\n"
+  echo "  [1] nikto   [2] sqlmap   [3] gobuster   [4] whatweb"
+  echo "  [b] назад"; ask "web>"
+  case "$REPLY" in
+    1) ask "URL:"; nikto -h "$REPLY"; pause;;
+    2) ask "URL:"; sqlmap -u "$REPLY" --batch; pause;;
+    3) ask "URL:"; gobuster dir -u "$REPLY" -w /usr/share/wordlists/dirb/common.txt; pause;;
+    4) ask "URL:"; whatweb "$REPLY"; pause;;
+  esac
+}
+m_pass(){
+  banner; echo -e "  ${W}PASSWORDS${N}\n"
+  echo "  [1] john (файл хэшей)   [2] hashcat --help   [3] hydra --help"
+  echo "  [b] назад"; ask "pass>"
+  case "$REPLY" in
+    1) ask "путь к файлу хэшей:"; john "$REPLY"; pause;;
+    2) hashcat --help | head -40; pause;;
+    3) hydra -h 2>&1 | head -30; pause;;
+  esac
+}
+m_cap(){
+  banner; echo -e "  ${W}CAPTURE${N}\n"
+  echo "  [1] tcpdump на $IFACE_WIFI (Ctrl+C стоп)"
+  echo "  [2] tshark сводка"
+  echo "  [b] назад"; ask "cap>"
+  case "$REPLY" in
+    1) tcpdump -i "$IFACE_WIFI" -n; pause;;
+    2) timeout 15 tshark -i "$IFACE_WIFI" -q -z io,stat,0 2>/dev/null; pause;;
+  esac
+}
+m_status(){ banner; [ -x /root/nh_status.sh ] && /root/nh_status.sh || echo "нет nh_status.sh"; pause; }
+m_kex(){
+  banner; echo -e "  ${W}KeX DESKTOP${N}\n"
+  echo "Запуск графического рабочего стола Kali."
+  echo "Открой приложение ${C}NetHunter KeX${N} на телефоне и нажми Connect,"
+  echo "или подключись VNC-клиентом к localhost:5901."
+  echo
+  echo "  [1] kex start   [2] kex stop   [3] kex status"
+  echo "  [b] назад"; ask "kex>"
+  case "$REPLY" in
+    1) kex start 2>&1 | tail -8 || nethunter kex start; pause;;
+    2) kex stop 2>&1 | tail -4; pause;;
+    3) kex status 2>&1 | tail -8; pause;;
+  esac
+}
+
+while true; do
+  menu; read -r k
+  case "$k" in
+    1) m_wifi;; 2) m_net;; 3) m_bt;; 4) m_mitm;; 5) m_web;;
+    6) m_pass;; 7) m_cap;; 8) m_status;; 9) m_kex;;
+    s|S) clear; bash -l;; q|Q) clear; exit 0;;
+  esac
+done

@@ -5,7 +5,9 @@
 #   install-magisk install the downloaded Magisk APK on the phone
 #   push-ap <file> copy AP_*.tar.md5 from the firmware to the phone (Download folder)
 #   pull-patched   copy the newest magisk_patched-*.tar back to .\out and verify size
-#   reboot-download | reboot-recovery
+#   reboot-download | reboot-recovery   (reboot-recovery = Android WITH root on S10)
+#   kali-run "<cmd>" run a command as root inside the Kali NetHunter chroot
+#   nh-status      run /root/nh_status.sh in Kali (disk, IP, Wi-Fi, HID, tools)
 # Requires: USB debugging enabled on the phone, Samsung USB Driver installed on the PC.
 
 param(
@@ -137,7 +139,26 @@ function Do-PullPatched {
     Write-Host "In Odin put this file into AP, plus BL, CP, CSC from the firmware. Untick Auto Reboot."
 }
 
+function Do-KaliRun($cmd) {
+    Require-Device
+    if (-not $cmd) { Fail "Usage: asman-s10.bat kali-run ""<command>""" }
+    # Passing the command through a file avoids adb/su quoting problems.
+    $r = "/data/local/nhsystem/kali-arm64"
+    $script = @"
+R=$r
+[ -d `$R ] || { echo "Kali chroot not found at `$R"; exit 1; }
+grep -q " `$R/proc " /proc/mounts || mount -t proc proc `$R/proc
+chroot `$R /usr/bin/env -i HOME=/root TERM=dumb LANG=C.UTF-8 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/bash -c '$($cmd -replace "'", "'\''")'
+"@
+    $tmp = Join-Path $env:TEMP "asman-kali.sh"
+    [IO.File]::WriteAllText($tmp, ($script -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
+    & $Adb push $tmp /data/local/tmp/asman-kali.sh | Out-Null
+    & $Adb shell "su -c 'sh /data/local/tmp/asman-kali.sh'"
+}
+
 switch ($Command.ToLower()) {
+    "kali-run" { Do-KaliRun $Arg }
+    "nh-status" { Do-KaliRun "/root/nh_status.sh" }
     "setup" { Do-Setup }
     "check" { Do-Check }
     "install-magisk" { Do-InstallMagisk }

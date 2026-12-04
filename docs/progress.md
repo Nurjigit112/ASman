@@ -47,3 +47,16 @@
 - NetHunter app 2026.2.3 (из Store актуальная). Ошибка «No busybox detected» = у приложения не было root: окно запроса Magisk не показывается.
   Root выдан через `magisk --sqlite INSERT INTO policies` для com.offsec.nethunter и com.offsec.nhterm.
 - Kali chroot 2026.3 запущен из Kali Chroot Manager. Проверено в chroot: aarch64, Nmap 7.99, Metasploit Framework 6.5.3-dev, 1782 пакета.
+
+## ЭТАП E/F — финал (2026-12-04)
+- `apt full-upgrade` Kali 2026.3 завершён (EXIT=0). В середине был 1 ребут — восстановлено `dpkg --configure -a`.
+- Доустановлены все 27 инструментов: **READY=27/27** (masscan, responder, netdiscover, proxychains4, hydra, hashcat, nikto, gobuster, ffuf, feroxbuster, whatweb, wpscan, bully, hcxdumptool, hcxtools, mdk4 + ранее стоявшие).
+- Оформление: figlet, toilet, lolcat, fastfetch, dialog; hostname **asman**; тёмная тема Android, имя **ASMAN-S10**.
+- **ASMAN Cyberdeck** (`/usr/local/bin/asman`) — меню запуска инструментов, команда `asman`. Баннер при входе (fastfetch+figlet), алиасы `status`/`deck`.
+- KeX: свой `/usr/local/bin/kex` + XFCE xstartup (пароль задаёт пользователь: `kex passwd`).
+- helper обновлён: `kali-run`, `nh-status`. Копии в tools/s10plus/cyberdeck/.
+
+### Ограничения железа (стоковое ядро 4.14.113)
+- **HID/BadUSB** — НЕТ: `CONFIG_USB_CONFIGFS_F_HID` выключен. Нужен кастом-ядро (ЭТАП F).
+- **Monitor mode / внешний Wi-Fi** — НЕТ: встроенный чип только managed/AP; драйверов ath9k_htc/rt2800usb/mt7601u в ядре нет. Нужен кастом-ядро + OTG-адаптер.
+- Радио 433МГц / RFID 125кГц / IR / iButton — нет железа (как у Flipper), не эмулируется.
