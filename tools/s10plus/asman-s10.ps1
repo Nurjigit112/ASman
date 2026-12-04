@@ -38,7 +38,7 @@ function Require-Device {
     if (@($lines).Count -gt 1) { Fail "More than one device connected. Leave only the S10+." }
 }
 
-function Prop($name) { (& $Adb shell getprop $name).Trim() }
+function Prop($name) { "$(& $Adb shell getprop $name)".Trim() }
 
 function Do-Setup {
     New-Item -ItemType Directory -Force -Path $Bin | Out-Null
