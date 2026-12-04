@@ -41,3 +41,6 @@
 | с ПК: `asman-s10.bat reboot-recovery` | Android **с root** |
 - ✅ ЭТАП D: Zygisk вкл, DenyList (enforce выкл) = gms, gms.unstable, vending. Модули: PlayIntegrityFork v19, Shamiko v1.2.5 (414) — с официальных GitHub-релизов, ставились `magisk --install-module`. `ota_disable_automatic_update=1`.
   Примечание: `adb shell su -c '...'` с несколькими командами теряет кавычки → запускать через скрипт в /data/local/tmp.
+- ЭТАП E: kali-nethunter-2026.3-generic-arm64-full.zip (2 035 365 099 байт), SHA256 838642d4…3814 совпал с kali.download/nethunter-images/current/SHA256SUMS.
+  Установлен `magisk --install-module` (NetHunter module 1.4.0, полный chroot kalifs-full-arm64 → /data/local/nhsystem/kalifs). Ядро не прошивалось (generic).
+  Приложения: com.offsec.nethunter, .kex, .store, .store.privileged, com.offsec.nhterm.
