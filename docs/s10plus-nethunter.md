@@ -6,7 +6,7 @@
 > ⚠️ Разблокировка **стирает все данные** и навсегда «сжигает» Knox (Samsung Pay,
 > Secure Folder, Samsung Pass перестанут работать даже после возврата стока).
 
-Шаги на ПК автоматизирует скрипт `tools/s10plus/nova-s10.bat` (Windows).
+Шаги на ПК автоматизирует скрипт `tools/s10plus/asman-s10.bat` (Windows).
 
 ## 0. Подготовка
 
@@ -17,19 +17,19 @@
 - [ ] На телефоне: Параметры разработчика → **Отладка по USB** → вкл.
 
 ```bat
-cd NOVA\tools\s10plus
-nova-s10.bat setup     :: скачает adb и Magisk в .\bin
-nova-s10.bat check     :: покажет модель, прошивку, CSC, статус OEM
+cd ASMAN\tools\s10plus
+asman-s10.bat setup     :: скачает adb и Magisk в .\bin
+asman-s10.bat check     :: покажет модель, прошивку, CSC, статус OEM
 ```
 
 ## 1. Разблокировка загрузчика
 
 1. Параметры разработчика → **Разблокировка OEM** → вкл.
-2. `nova-s10.bat reboot-download` (или: выключить, зажать Громкость+ и Громкость−, подключить кабель).
+2. `asman-s10.bat reboot-download` (или: выключить, зажать Громкость+ и Громкость−, подключить кабель).
 3. **Долго держать Громкость+** → Device unlock mode → **Громкость+**. Телефон сотрётся.
 4. Пройти настройку **с интернетом**, без аккаунтов. Снова включить отладку по USB.
 5. В параметрах разработчика пункт «Разблокировка OEM» должен быть **включён и серым**.
-   `nova-s10.bat check` должен показать `Verified boot: orange`.
+   `asman-s10.bat check` должен показать `Verified boot: orange`.
    Если пункта нет, подождите (до 7 суток онлайн), иначе Odin выдаст
    «Only official released binaries are allowed».
 
@@ -38,14 +38,14 @@ nova-s10.bat check     :: покажет модель, прошивку, CSC, с
 1. В Frija/Bifrost скачать прошивку для модели и CSC из `check` (версия не ниже текущей).
    Распаковать: `AP_`, `BL_`, `CP_`, `CSC_`, `HOME_CSC_`.
 2. ```bat
-   nova-s10.bat install-magisk
-   nova-s10.bat push-ap C:\fw\AP_G975F....tar.md5
+   asman-s10.bat install-magisk
+   asman-s10.bat push-ap C:\fw\AP_G975F....tar.md5
    ```
 3. На телефоне: Magisk → Установить → **Выбрать и пропатчить файл** → `Download/AP_...`.
    На S10 Magisk покажет «Ramdisk: Нет»: он установится **в recovery**, это нормально.
 4. ```bat
-   nova-s10.bat pull-patched   :: заберёт magisk_patched-*.tar в .\out и сверит размер
-   nova-s10.bat reboot-download
+   asman-s10.bat pull-patched   :: заберёт magisk_patched-*.tar в .\out и сверит размер
+   asman-s10.bat reboot-download
    ```
 5. Odin: **BL** = `BL_`, **AP** = `out\magisk_patched-*.tar`, **CP** = `CP_`, **CSC** = `CSC_`.
    Options → **снять Auto Reboot** → Start → PASS.

@@ -1,5 +1,5 @@
-# NOVA helper for Galaxy S10+ (SM-G975F) root + NetHunter, PC side (Windows).
-# Usage:  nova-s10.bat <command> [args]
+# ASMAN helper for Galaxy S10+ (SM-G975F) root + NetHunter, PC side (Windows).
+# Usage:  asman-s10.bat <command> [args]
 #   setup          download Android platform-tools and latest Magisk APK into .\bin
 #   check          show model, firmware, CSC, OEM-unlock state of the connected phone
 #   install-magisk install the downloaded Magisk APK on the phone
@@ -27,7 +27,7 @@ function Warn($m) { Write-Host "[!] $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "[x] $m" -ForegroundColor Red; exit 1 }
 
 function Require-Adb {
-    if (-not (Test-Path $Adb)) { Fail "adb not found. Run: nova-s10.bat setup" }
+    if (-not (Test-Path $Adb)) { Fail "adb not found. Run: asman-s10.bat setup" }
 }
 
 function Require-Device {
@@ -52,7 +52,7 @@ function Do-Setup {
     } else { Ok "platform-tools already present" }
 
     Info "Looking up latest Magisk release..."
-    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/topjohnwu/Magisk/releases/latest" -Headers @{ "User-Agent" = "nova-s10" }
+    $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/topjohnwu/Magisk/releases/latest" -Headers @{ "User-Agent" = "asman-s10" }
     $asset = $rel.assets | Where-Object { $_.name -like "Magisk-v*.apk" } | Select-Object -First 1
     if (-not $asset) { Fail "Magisk APK not found in latest release" }
     $apk = Join-Path $Bin $asset.name
@@ -62,7 +62,7 @@ function Do-Setup {
     }
     Ok "Magisk ready: $apk"
     Write-Host ""
-    Write-Host "Next: download the firmware for $ExpectedModel with Frija/Bifrost, then run: nova-s10.bat check"
+    Write-Host "Next: download the firmware for $ExpectedModel with Frija/Bifrost, then run: asman-s10.bat check"
 }
 
 function Do-Check {
@@ -104,7 +104,7 @@ function Do-Check {
 function Do-InstallMagisk {
     Require-Device
     $apk = Get-ChildItem -Path $Bin -Filter "Magisk-v*.apk" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $apk) { Fail "Magisk APK not found. Run: nova-s10.bat setup" }
+    if (-not $apk) { Fail "Magisk APK not found. Run: asman-s10.bat setup" }
     Info "Installing $($apk.Name)..."
     & $Adb install -r $apk.FullName
     Ok "Done. Open Magisk on the phone."
@@ -112,7 +112,7 @@ function Do-InstallMagisk {
 
 function Do-PushAp($path) {
     Require-Device
-    if (-not $path -or -not (Test-Path $path)) { Fail "Usage: nova-s10.bat push-ap C:\path\to\AP_....tar.md5" }
+    if (-not $path -or -not (Test-Path $path)) { Fail "Usage: asman-s10.bat push-ap C:\path\to\AP_....tar.md5" }
     $item = Get-Item $path
     if ($item.Name -notlike "AP_*") { Warn "File name does not start with AP_. Make sure this is the AP file." }
     Info "Pushing $($item.Name) ($([math]::Round($item.Length/1MB)) MB)..."
