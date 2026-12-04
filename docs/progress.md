@@ -22,3 +22,6 @@
 - Идёт загрузка XJ1 (~6 ГБ) в C:\asman\fw.
 - Прошивка XJ1 скачана и распакована в C:\asman\fw, MD5 всех 5 частей OK (AP/BL/CP/CSC_OXM/HOME_CSC_OXM, версия G975FXXUHHXJ1 / G975FOXMHHXJ1).
 - ЭТАП A готов. Дальше ЭТАП C: install-magisk + push-ap.
+- ЭТАП C: Magisk 31.1 поставлен, Ramdisk = Нет, режим «Патчить recovery вместо boot» вкл.
+  Patched AP: tools\s10plus\out\magisk_patched-31100_Ro77j.tar (5 035 185 664 байт, размер сверен; внутри recovery.img, boot.img, vbmeta.img).
+- Дальше: Odin (BL/AP patched/CP/CSC, Auto Reboot выкл) → wipe в recovery → загрузка с root.
