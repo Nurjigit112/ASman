@@ -44,3 +44,6 @@
 - ЭТАП E: kali-nethunter-2026.3-generic-arm64-full.zip (2 035 365 099 байт), SHA256 838642d4…3814 совпал с kali.download/nethunter-images/current/SHA256SUMS.
   Установлен `magisk --install-module` (NetHunter module 1.4.0, полный chroot kalifs-full-arm64 → /data/local/nhsystem/kalifs). Ядро не прошивалось (generic).
   Приложения: com.offsec.nethunter, .kex, .store, .store.privileged, com.offsec.nhterm.
+- NetHunter app 2026.2.3 (из Store актуальная). Ошибка «No busybox detected» = у приложения не было root: окно запроса Magisk не показывается.
+  Root выдан через `magisk --sqlite INSERT INTO policies` для com.offsec.nethunter и com.offsec.nhterm.
+- Kali chroot 2026.3 запущен из Kali Chroot Manager. Проверено в chroot: aarch64, Nmap 7.99, Metasploit Framework 6.5.3-dev, 1782 пакета.
