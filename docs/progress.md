@@ -25,3 +25,17 @@
 - ЭТАП C: Magisk 31.1 поставлен, Ramdisk = Нет, режим «Патчить recovery вместо boot» вкл.
   Patched AP: tools\s10plus\out\magisk_patched-31100_Ro77j.tar (5 035 185 664 байт, размер сверен; внутри recovery.img, boot.img, vbmeta.img).
 - Дальше: Odin (BL/AP patched/CP/CSC, Auto Reboot выкл) → wipe в recovery → загрузка с root.
+- Odin: BL/AP(magisk_patched)/CP/CSC_OXM, Auto Reboot выкл → PASS за 2:15. Recovery → Factory data reset → загрузка.
+- Knox warranty_bit = 1, verified boot orange, PDA G975FXXUHHXJ1.
+- После сброса приложение Magisk пропало — переустановлено `install-magisk`.
+- `adb reboot recovery` (asman-s10 reboot-recovery) грузит Android С root без кнопок — удобнее комбинации.
+- Magisk 31.1 отклоняет su от ADB без окна (`su: request rejected (2000)`). Решение: Magisk → Superuser → «+» → Оболочка (com.android.shell).
+- ✅ ЭТАП C готов: `adb shell su -c id` → uid=0(root).
+
+### Как включать телефон
+| Как включить | Результат |
+|---|---|
+| обычное включение | Android **без root** |
+| Питание + Bixby + Громкость+ → отпустить на заставке «Samsung Galaxy S10+» | Android **с root** |
+| то же, держать дольше | stock recovery |
+| с ПК: `asman-s10.bat reboot-recovery` | Android **с root** |
