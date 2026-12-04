@@ -39,3 +39,5 @@
 | Питание + Bixby + Громкость+ → отпустить на заставке «Samsung Galaxy S10+» | Android **с root** |
 | то же, держать дольше | stock recovery |
 | с ПК: `asman-s10.bat reboot-recovery` | Android **с root** |
+- ✅ ЭТАП D: Zygisk вкл, DenyList (enforce выкл) = gms, gms.unstable, vending. Модули: PlayIntegrityFork v19, Shamiko v1.2.5 (414) — с официальных GitHub-релизов, ставились `magisk --install-module`. `ota_disable_automatic_update=1`.
+  Примечание: `adb shell su -c '...'` с несколькими командами теряет кавычки → запускать через скрипт в /data/local/tmp.
