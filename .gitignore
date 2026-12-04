@@ -1,0 +1,5 @@
+tools/s10plus/bin/
+tools/s10plus/out/
+*.tar
+*.tar.md5
+*.zip
